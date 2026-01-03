@@ -1,0 +1,31 @@
+security:
+    password_hashers:
+        App\Entity\Personne:
+            algorithm: auto
+
+    providers:
+        personnes:
+            entity:
+                class: App\Entity\Personne
+                property: id   # on récupère par id grâce au UserBadge
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: personnes
+            custom_authenticator:
+                - App\Security\JwtAuthenticator
+
+    access_control:
+        # routes publiques
+        - { path: ^/api/personnes/login,          roles: PUBLIC_ACCESS }
+        - { path: ^/api/personnes/forget-password, roles: PUBLIC_ACCESS }
+        - { path: ^/api/personnes/reset-password,  roles: PUBLIC_ACCESS }
+
+        # toutes les autres routes /api/** nécessitent au moins ROLE_USER
+        - { path: ^/api, roles: ROLE_USER }

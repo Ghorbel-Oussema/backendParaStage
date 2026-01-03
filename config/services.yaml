@@ -1,0 +1,35 @@
+# config/services.yaml
+
+parameters:
+    jwt_secret: "%env(JWT_SECRET)%"
+
+services:
+    # Default configuration for all services
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Automatically register all services in src/ except those excluded
+    App\:
+        resource: "../src/"
+        exclude:
+            - "../src/DependencyInjection/"
+            - "../src/Entity/"
+            - "../src/Kernel.php"
+
+    # Services requiring specific configuration
+    App\Service\JwtService:
+        arguments:
+            $jwtSecret: "%jwt_secret%"
+
+    App\Facade\CategoryFacade:
+        arguments:
+            $projectDir: "%kernel.project_dir%"
+    App\Service\StripeService:
+        arguments:
+            $secretKey: '%env(STRIPE_SECRET_KEY)%'
+    # No need to manually define these as they are autowired:
+    # App\Factory\CategoryFactory: ~
+    # App\Repository\CategoryRepository: ~ (handled by Doctrine)
+    # App\Controller\CategoryController: ~ (autowired with facade)
+    # App\Service\RedisService: ~ (should be defined elsewhere)
